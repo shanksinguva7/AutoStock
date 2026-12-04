@@ -1,4 +1,4 @@
-import { loadAdminCredentials, loadAuthConfig, loadCorsOrigins } from '../../src/config';
+import { loadAdminCredentials, loadAuthConfig, loadCorsOrigins, loadTursoConfig } from '../../src/config';
 
 describe('loadAuthConfig', () => {
   it('reads the JWT secret and expiry from the environment', () => {
@@ -38,5 +38,25 @@ describe('loadCorsOrigins', () => {
 
   it('returns no origins when CORS_ORIGIN is not set, so cross-origin calls stay blocked', () => {
     expect(loadCorsOrigins({})).toEqual([]);
+  });
+});
+
+describe('loadTursoConfig', () => {
+  it('returns null when TURSO_DATABASE_URL is not set, so the app uses the local SQLite file', () => {
+    expect(loadTursoConfig({})).toBeNull();
+  });
+
+  it('returns null when TURSO_DATABASE_URL is blank', () => {
+    expect(loadTursoConfig({ TURSO_DATABASE_URL: '  ' })).toBeNull();
+  });
+
+  it('reads the Turso URL and auth token from the environment', () => {
+    const config = loadTursoConfig({ TURSO_DATABASE_URL: 'libsql://db.turso.test', TURSO_AUTH_TOKEN: 'token-1' });
+
+    expect(config).toEqual({ url: 'libsql://db.turso.test', authToken: 'token-1' });
+  });
+
+  it('throws when TURSO_DATABASE_URL is set without TURSO_AUTH_TOKEN', () => {
+    expect(() => loadTursoConfig({ TURSO_DATABASE_URL: 'libsql://db.turso.test' })).toThrow(/TURSO_AUTH_TOKEN/);
   });
 });
