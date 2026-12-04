@@ -50,7 +50,7 @@ Tick a box only when the tests pass and the commits are made. One slice at a tim
 - [x] README: test report (coverage output + test counts) for backend and frontend
 - [ ] README: "My AI Usage" in MY OWN words: tools (Claude Code, plugins used), how, honest reflection
 - [ ] `/export` every Claude Code session to `prompts/session-N.md`; assemble raw `PROMPTS.md` (logs + public chat links), no summaries
-- [ ] Optional (only if everything above is done): deploy with Postgres and add the live link
+- [x] Optional (only if everything above is done): deploy to Vercel with Turso (hosted SQLite/libSQL) and add the live link
 
 ## Phase 4 — Final checks (before submitting)
 - [ ] Clone the repo into a fresh folder; follow the README exactly; app and tests run

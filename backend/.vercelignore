@@ -1,0 +1,9 @@
+# Keep local secrets and local databases out of the Vercel upload.
+.env
+.env.*
+!.env.example
+prisma/*.db
+prisma/*.db-journal
+node_modules
+dist
+coverage

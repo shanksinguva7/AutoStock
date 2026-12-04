@@ -2,52 +2,60 @@
 > autostock-backend@1.0.0 test
 > jest --runInBand --coverage
 
-PASS tests/vehicles.delete.test.ts
+PASS tests/tursoSchema.test.ts (19.086 s)
+PASS tests/scripts.main.test.ts (10.85 s)
 PASS tests/auth.login.test.ts
-PASS tests/vehicles.update.test.ts
+PASS tests/unit/db.test.ts (6.245 s)
 PASS tests/auth.register.test.ts
-PASS tests/unit/authService.test.ts
-PASS tests/vehicles.restock.test.ts
+PASS tests/server.test.ts
 PASS tests/seed.test.ts
   ● Console
 
     console.log
       Created admin admin@autostock.test
 
-      at log (src/scripts/seed.ts:12:11)
+      at log (src/scripts/seed.ts:14:11)
 
     console.log
       Created admin admin@autostock.test
 
-      at log (src/scripts/seed.ts:12:11)
+      at log (src/scripts/seed.ts:14:11)
 
     console.log
       Admin admin@autostock.test already exists, nothing to do
 
-      at log (src/scripts/seed.ts:12:11)
+      at log (src/scripts/seed.ts:14:11)
 
     console.log
       Created admin admin@autostock.test
 
-      at log (src/scripts/seed.ts:12:11)
+      at log (src/scripts/seed.ts:14:11)
 
+PASS tests/vehicles.update.test.ts
+PASS tests/vehicles.delete.test.ts
+PASS tests/unit/authService.test.ts
+PASS tests/vehicles.restock.test.ts
 PASS tests/vehicles.create.test.ts
-PASS tests/vehicles.purchase.test.ts
 PASS tests/vehicles.search.test.ts
-PASS tests/vehicles.list.test.ts
 PASS tests/health.test.ts
+PASS tests/vehicles.purchase.test.ts
+PASS tests/vehicles.list.test.ts
+PASS tests/cors.test.ts
+PASS tests/seedDemo.test.ts
 PASS tests/authMiddleware.test.ts
 PASS tests/unit/vehicleService.test.ts
 PASS tests/unit/config.test.ts
 -----------------------|---------|----------|---------|---------|-------------------
 File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -----------------------|---------|----------|---------|---------|-------------------
-All files              |   96.83 |     91.3 |   97.36 |    96.8 |                   
- src                   |     100 |       75 |     100 |     100 |                   
-  app.ts               |     100 |      100 |     100 |     100 |                   
-  config.ts            |     100 |    66.66 |     100 |     100 | 24                
+All files              |    98.1 |    82.08 |     100 |   98.09 |                   
+ src                   |     100 |    78.57 |     100 |     100 |                   
+  config.ts            |     100 |       75 |     100 |     100 | 24,60             
+  createApp.ts         |     100 |      100 |     100 |     100 |                   
+  db.ts                |     100 |      100 |     100 |     100 |                   
   errors.ts            |     100 |      100 |     100 |     100 |                   
   httpStatus.ts        |     100 |      100 |     100 |     100 |                   
+  server.ts            |     100 |    66.66 |     100 |     100 | 13                
   validation.ts        |     100 |      100 |     100 |     100 |                   
  src/controllers       |     100 |      100 |     100 |     100 |                   
   authController.ts    |     100 |      100 |     100 |     100 |                   
@@ -64,16 +72,19 @@ All files              |   96.83 |     91.3 |   97.36 |    96.8 |
   authRoutes.ts        |     100 |      100 |     100 |     100 |                   
   healthRoutes.ts      |     100 |      100 |     100 |     100 |                   
   vehicleRoutes.ts     |     100 |      100 |     100 |     100 |                   
- src/scripts           |   68.75 |       50 |   33.33 |   68.75 |                   
-  seed.ts              |   68.75 |       50 |   33.33 |   68.75 | 16-22             
+ src/scripts           |   95.77 |    46.66 |     100 |   95.77 |                   
+  runScript.ts         |     100 |      100 |     100 |     100 |                   
+  seed.ts              |   94.44 |       40 |     100 |   94.44 | 28                
+  seedDemo.ts          |      95 |    33.33 |     100 |      95 | 60                
+  tursoSchema.ts       |   96.42 |    57.14 |     100 |   96.42 | 60                
  src/services          |     100 |      100 |     100 |     100 |                   
   authService.ts       |     100 |      100 |     100 |     100 |                   
   healthService.ts     |     100 |      100 |     100 |     100 |                   
   vehicleService.ts    |     100 |      100 |     100 |     100 |                   
 -----------------------|---------|----------|---------|---------|-------------------
 
-Test Suites: 15 passed, 15 total
-Tests:       175 passed, 175 total
+Test Suites: 21 passed, 21 total
+Tests:       205 passed, 205 total
 Snapshots:   0 total
-Time:        10.253 s
+Time:        65.926 s
 Ran all test suites.

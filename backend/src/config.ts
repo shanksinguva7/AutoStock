@@ -35,3 +35,32 @@ function requireEnv(env: NodeJS.ProcessEnv, name: string): string {
   }
   return value;
 }
+
+/**
+ * Reads the browser origins allowed to call the API from CORS_ORIGIN (comma-separated).
+ * Unset means none: local dev goes through the Vite proxy, which needs no CORS.
+ */
+export function loadCorsOrigins(env: NodeJS.ProcessEnv = process.env): string[] {
+  return (env.CORS_ORIGIN ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
+}
+
+export interface TursoConfig {
+  url: string;
+  authToken: string;
+}
+
+/**
+ * Reads the hosted Turso (libSQL) database settings.
+ * Returns null when TURSO_DATABASE_URL is unset, so local dev and tests keep the SQLite file.
+ * A URL without a token fails fast rather than failing later on the first query.
+ */
+export function loadTursoConfig(env: NodeJS.ProcessEnv = process.env): TursoConfig | null {
+  const url = env.TURSO_DATABASE_URL?.trim();
+  if (!url) {
+    return null;
+  }
+  return { url, authToken: requireEnv(env, 'TURSO_AUTH_TOKEN') };
+}

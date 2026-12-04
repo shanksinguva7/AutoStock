@@ -4,6 +4,8 @@
 
 AutoStock is a full-stack inventory app for a car dealership. Signed-in users browse and search the stock and buy vehicles one unit at a time. Admins add, edit, delete and restock vehicles. The backend is a REST API (Express + Prisma on SQLite) with JWT auth; the frontend is a React single-page app.
 
+**Live demo:** https://autostock-web.vercel.app (API: https://autostock-api-beige.vercel.app). See [Deployment](#deployment) for the demo logins and limits.
+
 It was built as a TDD kata: every behavior went in as a failing test, then the code to pass it, then a refactor, each as its own commit. `git log --oneline` shows the `test` → `feat` → `refactor` rhythm.
 
 ## Features
@@ -57,7 +59,17 @@ Check it is up: `GET http://localhost:4000/health` returns `{"status":"ok","data
 
 Tests: `npm test` runs the Jest suite (it builds its own `prisma/test.db` and sets its own env, so it never touches `dev.db`), and `npm test -- --coverage` adds the coverage table.
 
-Production-style run: `npm run build` compiles `src/` to `dist/`, then `npm start` runs `dist/server.js` (it reads the same `.env`).
+Production-style run: `npm run build` generates the Prisma client and compiles `src/` to `dist/`, then `npm start` runs `dist/server.js` (it reads the same `.env`).
+
+On a host with its own persistent SQLite file (e.g. Render), use the tracked migrations instead of `db push`, and the compiled seed so no dev tool is needed at runtime. Each step is safe to repeat on every start:
+
+```bash
+npm run db:deploy && npm run db:seed:prod && npm start
+```
+
+`db:deploy` runs `prisma migrate deploy` and `db:seed:prod` runs `node dist/scripts/seed.js`. The build and `db:deploy` use the `prisma` and `typescript` dev dependencies, so the install step must include them (do not set `NODE_ENV=production` while installing). A local `dev.db` made with `db:push` has no migration history; start from a fresh file if you want to try `db:deploy` locally. The live demo uses Turso instead; see [Deployment](#deployment).
+
+Demo data: `npm run db:seed:demo` adds nine demo vehicles (one sold out). It only adds vehicles whose make and model are missing, so running it again changes nothing.
 
 ### Frontend
 
@@ -81,14 +93,18 @@ Backend (`backend/.env`, copied from `backend/.env.example`; `.env` is git-ignor
 | `JWT_SECRET` | Secret used to sign and verify JWTs. Required: the server refuses to start without it. Use a long random string. |
 | `JWT_EXPIRES_IN` | Token lifetime in any format `jsonwebtoken` accepts, e.g. `1h`. Required. |
 | `PORT` | Port the API listens on. Optional, defaults to `4000`. |
+| `CORS_ORIGIN` | Browser origins allowed to call the API, comma-separated (e.g. `https://autostock.vercel.app`). Optional: unset allows none, which is fine locally because the Vite proxy keeps everything on one origin. Set it when the frontend is hosted on another domain. |
 | `ADMIN_EMAIL` | Email of the demo admin that `npm run db:seed` creates. Needed by the seed script only. |
 | `ADMIN_PASSWORD` | Password for that admin. Needed by the seed script only. |
+| `TURSO_DATABASE_URL` | Hosted Turso (libSQL) database, e.g. `libsql://<db>.turso.io`. Optional. When set, the app and the seed scripts use Turso through Prisma's libSQL driver adapter instead of `DATABASE_URL`. Keep it empty in `.env` so local dev and tests stay on the SQLite file. |
+| `TURSO_AUTH_TOKEN` | Turso auth token. Required when `TURSO_DATABASE_URL` is set (the app refuses to start without it). |
 
-Frontend (`frontend/.env`, optional, copied from `frontend/.env.example`; dev server only):
+Frontend (`frontend/.env`, optional, copied from `frontend/.env.example`):
 
 | Name | Purpose |
 | --- | --- |
-| `VITE_API_PROXY_TARGET` | Where the Vite dev server forwards `/api` requests. Optional, defaults to `http://localhost:4000`. A value set in the shell overrides the `.env` file. |
+| `VITE_API_PROXY_TARGET` | Where the Vite dev server forwards `/api` requests. Dev server only. Optional, defaults to `http://localhost:4000`. A value set in the shell overrides the `.env` file. |
+| `VITE_API_BASE_URL` | Full API origin for a hosted build, e.g. `https://autostock-api.onrender.com`. Baked in at build time, so set it before `npm run build`. Leave empty locally: requests then stay relative and go through the dev proxy. |
 
 ## Seeded Admin Login
 
@@ -148,9 +164,9 @@ All request and response bodies are JSON. Errors always look like `{ "error": "m
 
 ## Test Report
 
-Numbers from running both suites locally on 25 Oct 2026.
+Numbers from running both suites locally on 5 Dec 2026 (after the Vercel + Turso deployment work; the original 25 Oct submission had 175 backend and 45 frontend tests).
 
-### Backend: 15 suites, 175 tests, all passing
+### Backend: 21 suites, 205 tests, all passing
 
 `cd backend && npm test -- --coverage` (Jest + Supertest against a fresh `prisma/test.db`). The full output is saved in [docs/test-report/backend-coverage.txt](docs/test-report/backend-coverage.txt).
 
@@ -158,12 +174,14 @@ Numbers from running both suites locally on 25 Oct 2026.
 -----------------------|---------|----------|---------|---------|-------------------
 File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 -----------------------|---------|----------|---------|---------|-------------------
-All files              |   96.83 |     91.3 |   97.36 |    96.8 |
- src                   |     100 |       75 |     100 |     100 |
-  app.ts               |     100 |      100 |     100 |     100 |
-  config.ts            |     100 |    66.66 |     100 |     100 | 24
+All files              |    98.1 |    82.08 |     100 |   98.09 |
+ src                   |     100 |    78.57 |     100 |     100 |
+  config.ts            |     100 |       75 |     100 |     100 | 24,60
+  createApp.ts         |     100 |      100 |     100 |     100 |
+  db.ts                |     100 |      100 |     100 |     100 |
   errors.ts            |     100 |      100 |     100 |     100 |
   httpStatus.ts        |     100 |      100 |     100 |     100 |
+  server.ts            |     100 |    66.66 |     100 |     100 | 13
   validation.ts        |     100 |      100 |     100 |     100 |
  src/controllers       |     100 |      100 |     100 |     100 |
   authController.ts    |     100 |      100 |     100 |     100 |
@@ -180,8 +198,11 @@ All files              |   96.83 |     91.3 |   97.36 |    96.8 |
   authRoutes.ts        |     100 |      100 |     100 |     100 |
   healthRoutes.ts      |     100 |      100 |     100 |     100 |
   vehicleRoutes.ts     |     100 |      100 |     100 |     100 |
- src/scripts           |   68.75 |       50 |   33.33 |   68.75 |
-  seed.ts              |   68.75 |       50 |   33.33 |   68.75 | 16-22
+ src/scripts           |   95.77 |    46.66 |     100 |   95.77 |
+  runScript.ts         |     100 |      100 |     100 |     100 |
+  seed.ts              |   94.44 |       40 |     100 |   94.44 | 28
+  seedDemo.ts          |      95 |    33.33 |     100 |      95 | 60
+  tursoSchema.ts       |   96.42 |    57.14 |     100 |   96.42 | 60
  src/services          |     100 |      100 |     100 |     100 |
   authService.ts       |     100 |      100 |     100 |     100 |
   healthService.ts     |     100 |      100 |     100 |     100 |
@@ -189,15 +210,15 @@ All files              |   96.83 |     91.3 |   97.36 |    96.8 |
 -----------------------|---------|----------|---------|---------|-------------------
 ```
 
-Services, the layer holding the business rules, are at 100% on every metric (target was 90%+). The lowest file is `seed.ts`: its tests call `seed()` directly, so the command-line entry block (lines 16-22) is not run under Jest.
+Services, the layer holding the business rules, are at 100% on every metric (target was 90%+). The uncovered lines in `src/scripts` are the one-line `require.main` checks that only run from the command line; each script's `main()` is tested. Branch coverage (82%) is lower than line coverage mostly because of those checks and default `env = process.env` parameters.
 
-### Frontend: 7 files, 45 tests, all passing
+### Frontend: 7 files, 48 tests, all passing
 
 `cd frontend && npm test` (Vitest + React Testing Library on jsdom, with `fetch` mocked).
 
 | Test file | Tests | What it covers |
 | --- | --- | --- |
-| `src/api/client.test.ts` | 5 | JSON body, bearer token attached or omitted, `ApiError` from `{ error }`, 204 |
+| `src/api/client.test.ts` | 8 | JSON body, bearer token attached or omitted, `ApiError` from `{ error }`, 204, `VITE_API_BASE_URL` prefix |
 | `src/pages/LoginPage.test.tsx` | 7 | 401 message, successful login stores the session, field validation, loading state |
 | `src/pages/RegisterPage.test.tsx` | 6 | 409 and 400 messages, field validation, register then sign-in, loading state |
 | `src/auth/ProtectedRoute.test.tsx` | 3 | redirect when logged out, dashboard when logged in, logout |
@@ -206,6 +227,69 @@ Services, the layer holding the business rules, are at 100% on every metric (tar
 | `src/App.test.tsx` | 1 | app renders |
 
 Frontend coverage is not measured (no coverage provider is installed for Vitest).
+
+## Deployment
+
+The live demo runs on Vercel as two projects from this repo, with Turso (hosted SQLite/libSQL) as the database.
+
+| Part | URL | Vercel project root |
+| --- | --- | --- |
+| Frontend | https://autostock-web.vercel.app | `frontend/` (Vite preset; `vercel.json` sends unknown paths to `index.html` so deep links like `/admin` work) |
+| API | https://autostock-api-beige.vercel.app | `backend/` (Express preset; `src/server.ts` default-exports the app and skips `listen()` when `VERCEL` is set) |
+
+The browser calls the API directly: the frontend is built with `VITE_API_BASE_URL` pointing at the API, and the API allows the frontend's origin through `CORS_ORIGIN`.
+
+### Demo logins
+
+| Email | Password | Role |
+| --- | --- | --- |
+| `admin@autostock.local` | `Admin@12345` | `admin` |
+
+For the regular-user view, register a new account on the live site. The nine vehicles are **demo data** from `npm run db:seed:demo` (the Ford Mustang is sold out on purpose). Purchases and edits made on the demo change the shared database.
+
+### Environment variables on Vercel (Production)
+
+| Project | Variable | Value |
+| --- | --- | --- |
+| API | `JWT_SECRET` | long random string |
+| API | `JWT_EXPIRES_IN` | `1h` |
+| API | `TURSO_DATABASE_URL` | `libsql://<db>.turso.io` |
+| API | `TURSO_AUTH_TOKEN` | Turso database token |
+| API | `CORS_ORIGIN` | `https://autostock-web.vercel.app` |
+| Frontend | `VITE_API_BASE_URL` | `https://autostock-api-beige.vercel.app` (read at build time; redeploy after changing it) |
+
+### Setting up the Turso database
+
+Prisma Migrate cannot apply migrations to libSQL over the network, so the schema is created from SQL that Prisma generates. Put the Turso values in `backend/.env.turso` (git-ignored; same two lines as in `.env.example`), then:
+
+```bash
+cd backend
+npm run db:turso:setup
+```
+
+This runs three steps, each safe to repeat:
+
+1. `src/scripts/tursoSchema.ts` gets the SQL from `prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script` and runs it with `@libsql/client`. It skips a database that already has tables.
+2. The admin seed (`src/scripts/seed.ts`) creates `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `backend/.env` if missing.
+3. The demo seed (`src/scripts/seedDemo.ts`) adds the demo vehicles that are missing.
+
+`db:turso:setup` reads the Turso URL and token only from `.env.turso` and stops if that file is missing, so it never falls back to the local database. A schema change later needs its own `ALTER TABLE` SQL (for example from `prisma migrate diff --from-schema-datamodel <old> --to-schema-datamodel <new> --script`); the setup script does not alter existing tables.
+
+### Deploying
+
+```bash
+cd backend && npx vercel@latest deploy --prod
+cd ../frontend && npx vercel@latest deploy --prod
+```
+
+Vercel CLI 47.2.2 or newer is required.
+
+### Known limits
+
+- **Turso free tier.** The database lives on Turso's free plan, which caps storage, monthly reads and writes, and the number of databases. Fine for a demo, not for real traffic.
+- **Serverless cold starts.** The API is one Vercel Function. The first request after it has been idle starts a new instance (loading Express and the Prisma engine), so it is noticeably slower than later requests.
+- **No migrations on Turso.** See above: schema changes are applied by hand-written or generated SQL, not `prisma migrate deploy`.
+- **Shared demo data.** Everyone using the demo shares one database, and the admin password is public.
 
 ## Continuous Integration
 
@@ -241,6 +325,10 @@ Working through this architecture solidified my understanding of several core co
 * Test-Driven Development (TDD): Walking through the actual red, green, and refactor commit cycles showed me exactly how a failing test forces you to write only the necessary code and prevents regressions later.
 * Auth (Authentication vs. Authorization): Implementing the middleware clarified the practical difference: a missing or invalid token correctly throws a 401 (AuthN), whereas a logged-in standard user trying to hit an admin endpoint hits a 403 (AuthZ).
 * Concurrency: I learned that simply reading a database quantity and then writing the new value creates a race condition that can oversell the last car in stock. Using a single conditional atomic update fixes the issue entirely.
+
+### Deployment
+
+Claude Code helped me deploy AutoStock to Vercel with Turso (the libSQL client factory, the Turso schema and seed scripts, the Vercel config and the smoke test). What I reviewed myself: [TODO: fill in, in my own words].
 
 ### Retrospective
 

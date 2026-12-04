@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
-import { createApp } from '../src/app';
+import { createApp } from '../src/createApp';
 
 describe('GET /health', () => {
   const db = new PrismaClient();
