@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { createPrismaClient } from '../db';
+import { runScript } from './runScript';
 
 export interface DemoVehicle {
   make: string;
@@ -44,13 +45,17 @@ export async function seedDemoVehicles(db: PrismaClient): Promise<number> {
   return created;
 }
 
+/** Command-line entry: seeds demo vehicles into the database chosen by the environment. */
+export async function main(env: NodeJS.ProcessEnv = process.env): Promise<void> {
+  const db = createPrismaClient(env);
+  try {
+    const created = await seedDemoVehicles(db);
+    console.log(`Created ${created} demo vehicle(s); ${DEMO_VEHICLES.length - created} already existed`);
+  } finally {
+    await db.$disconnect();
+  }
+}
+
 if (require.main === module) {
-  const db = createPrismaClient();
-  seedDemoVehicles(db)
-    .then((created) => console.log(`Created ${created} demo vehicle(s); ${DEMO_VEHICLES.length - created} already existed`))
-    .catch((err) => {
-      console.error(err);
-      process.exitCode = 1;
-    })
-    .finally(() => db.$disconnect());
+  void runScript(main);
 }

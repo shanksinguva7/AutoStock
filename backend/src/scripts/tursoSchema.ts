@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { createClient, Client } from '@libsql/client';
 import { loadTursoConfig } from '../config';
+import { runScript } from './runScript';
 
 const SCHEMA_PATH = join(__dirname, '..', '..', 'prisma', 'schema.prisma');
 // The app's own tables, leaving out SQLite and libSQL internals.
@@ -49,13 +50,12 @@ async function hasAppTables(client: Client): Promise<boolean> {
   return result.rows.length > 0;
 }
 
+/** Command-line entry: applies the schema to Turso and says what happened. */
+export async function main(env: NodeJS.ProcessEnv = process.env): Promise<void> {
+  const result = await applyTursoSchema(env);
+  console.log(result === 'applied' ? 'Created the schema on Turso' : 'Turso already has tables, nothing to do');
+}
+
 if (require.main === module) {
-  applyTursoSchema()
-    .then((result) =>
-      console.log(result === 'applied' ? 'Created the schema on Turso' : 'Turso already has tables, nothing to do'),
-    )
-    .catch((err) => {
-      console.error(err);
-      process.exitCode = 1;
-    });
+  void runScript(main);
 }
