@@ -52,4 +52,16 @@ describe('server entry point', () => {
 
     expect(listen).toHaveBeenCalledWith(Number(TEST_PORT), expect.any(Function));
   });
+
+  it('logs the local URL once it is listening', () => {
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const { db, listen } = loadServer({ VERCEL: '', PORT: TEST_PORT });
+    dbs.push(db);
+
+    const onListening = listen.mock.calls[0][1];
+    onListening();
+
+    expect(logSpy).toHaveBeenCalledWith(`API listening on http://localhost:${TEST_PORT}`);
+    logSpy.mockRestore();
+  });
 });
