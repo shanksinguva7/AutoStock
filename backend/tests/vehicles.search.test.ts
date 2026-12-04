@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
-import { createApp } from '../src/app';
+import { createApp } from '../src/createApp';
 import { signRoleToken as signToken } from './helpers/tokens';
 
 // Mixed-case makes on purpose: they prove case-insensitivity against real SQLite rows.

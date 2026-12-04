@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
-import { createApp } from '../src/app';
+import { createApp } from '../src/createApp';
 
 const FRONTEND_ORIGIN = 'https://autostock.example.test';
 const OTHER_ORIGIN = 'https://evil.example.test';

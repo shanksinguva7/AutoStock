@@ -2,7 +2,7 @@ import request from 'supertest';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
-import { createApp } from '../src/app';
+import { createApp } from '../src/createApp';
 import { seed } from '../src/scripts/seed';
 
 describe('seed script', () => {

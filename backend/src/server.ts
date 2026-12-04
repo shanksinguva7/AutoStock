@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import type { Express } from 'express';
-import { createApp } from './app';
+import { createApp } from './createApp';
 import { prisma } from './db';
 
 const DEFAULT_PORT = 4000;

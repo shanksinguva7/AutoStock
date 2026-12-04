@@ -1,7 +1,7 @@
 import request from 'supertest';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
-import { createApp } from '../src/app';
+import { createApp } from '../src/createApp';
 
 describe('POST /api/auth/register', () => {
   const db = new PrismaClient();
