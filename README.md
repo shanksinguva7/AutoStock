@@ -287,7 +287,7 @@ Vercel CLI 47.2.2 or newer is required.
 ### Known limits
 
 - **Turso free tier.** The database lives on Turso's free plan, which caps storage, monthly reads and writes, and the number of databases. Fine for a demo, not for real traffic.
-- **Serverless cold starts.** The API is one Vercel Function. The first request after it has been idle starts a new instance (loading Express and the Prisma engine), so it can take a second or two; later requests are faster.
+- **Serverless cold starts.** The API is one Vercel Function. The first request after it has been idle starts a new instance (loading Express and the Prisma engine), so it is noticeably slower than later requests.
 - **No migrations on Turso.** See above: schema changes are applied by hand-written or generated SQL, not `prisma migrate deploy`.
 - **Shared demo data.** Everyone using the demo shares one database, and the admin password is public.
 
