@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from '../db';
 import { PrismaUserRepository } from '../repositories/userRepository';
 import { AuthService } from '../services/authService';
 import { loadAdminCredentials, loadAuthConfig } from '../config';
@@ -13,7 +14,7 @@ export async function seed(db: PrismaClient, env: NodeJS.ProcessEnv = process.en
 }
 
 if (require.main === module) {
-  const db = new PrismaClient();
+  const db = createPrismaClient();
   seed(db)
     .catch((err) => {
       console.error(err);
