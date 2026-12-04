@@ -11,12 +11,16 @@ const APP_TABLES_SQL =
 describe('Turso schema script', () => {
   let tempDir: string;
 
-  beforeEach(() => {
+  beforeAll(() => {
     tempDir = mkdtempSync(join(tmpdir(), 'autostock-turso-schema-'));
   });
 
-  afterEach(() => {
-    rmSync(tempDir, { recursive: true, force: true });
+  afterAll(() => {
+    try {
+      rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    } catch {
+      // On Windows libSQL can keep a closed file locked until the process exits; the OS temp dir cleans it up.
+    }
   });
 
   /** An empty local libSQL file stands in for a fresh Turso database. */
