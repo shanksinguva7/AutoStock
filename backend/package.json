@@ -12,6 +12,7 @@
     "db:seed:prod": "node dist/scripts/seed.js",
     "db:seed:demo": "tsx src/scripts/seedDemo.ts",
     "db:turso:schema": "tsx src/scripts/tursoSchema.ts",
+    "db:turso:setup": "tsx --env-file=.env.turso src/scripts/tursoSchema.ts && tsx --env-file=.env.turso src/scripts/seed.ts && tsx --env-file=.env.turso src/scripts/seedDemo.ts",
     "prisma:generate": "prisma generate"
   },
   "description": "Car dealership inventory API",
