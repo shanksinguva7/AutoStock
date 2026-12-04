@@ -1,9 +1,9 @@
-import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createClient } from '@libsql/client';
 import { PrismaClient } from '@prisma/client';
 import { createPrismaClient } from '../../src/db';
+import { makeTempDir, removeTempDir } from '../helpers/tempDir';
 
 // Built by globalSetup from the Prisma schema; copied so the libSQL path gets the same tables.
 const TEST_DB_PATH = join(__dirname, '..', '..', 'prisma', 'test.db');
@@ -16,7 +16,7 @@ describe('createPrismaClient', () => {
 
   beforeAll(async () => {
     // A local libSQL file stands in for Turso: same adapter and protocol code, no network or secrets.
-    tempDir = mkdtempSync(join(tmpdir(), 'autostock-libsql-'));
+    tempDir = makeTempDir('autostock-libsql-');
     const libsqlFile = join(tempDir, 'libsql.db');
     copyFileSync(TEST_DB_PATH, libsqlFile);
     libsqlUrl = `file:${libsqlFile}`;
@@ -32,7 +32,7 @@ describe('createPrismaClient', () => {
 
   afterAll(async () => {
     await Promise.all(clients.map((client) => client.$disconnect()));
-    rmSync(tempDir, { recursive: true, force: true });
+    removeTempDir(tempDir);
   });
 
   function track(client: PrismaClient): PrismaClient {

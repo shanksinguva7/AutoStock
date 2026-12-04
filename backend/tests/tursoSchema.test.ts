@@ -1,8 +1,7 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createClient } from '@libsql/client';
 import { applyTursoSchema, generateSchemaSql } from '../src/scripts/tursoSchema';
+import { makeTempDir, removeTempDir } from './helpers/tempDir';
 
 // Lists the app's own tables, leaving out SQLite and libSQL internals.
 const APP_TABLES_SQL =
@@ -12,15 +11,11 @@ describe('Turso schema script', () => {
   let tempDir: string;
 
   beforeAll(() => {
-    tempDir = mkdtempSync(join(tmpdir(), 'autostock-turso-schema-'));
+    tempDir = makeTempDir('autostock-turso-schema-');
   });
 
   afterAll(() => {
-    try {
-      rmSync(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
-    } catch {
-      // On Windows libSQL can keep a closed file locked until the process exits; the OS temp dir cleans it up.
-    }
+    removeTempDir(tempDir);
   });
 
   /** An empty local libSQL file stands in for a fresh Turso database. */
