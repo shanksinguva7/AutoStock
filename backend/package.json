@@ -10,6 +10,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx src/scripts/seed.ts",
     "db:seed:prod": "node dist/scripts/seed.js",
+    "db:seed:demo": "tsx src/scripts/seedDemo.ts",
+    "db:turso:schema": "tsx src/scripts/tursoSchema.ts",
     "prisma:generate": "prisma generate"
   },
   "description": "Car dealership inventory API",
